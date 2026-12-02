@@ -330,10 +330,6 @@ app.post('/api/checkout', async (c) => {
   if (!customer_name || !customer_email || !items?.length) {
     return c.json({ error: 'Data tidak lengkap' }, 400)
   }
-  if (paymentMethod === 'mayar' && String(customer_phone || '').replace(/\D/g, '').length < 9) {
-    return c.json({ error: 'Nomor telepon wajib diisi untuk pembayaran otomatis (Mayar).' }, 400)
-  }
-
   const dbItems = []
   const reservedStock: Array<{ id: string; qty: number }> = []
   let subtotal = 0
@@ -397,6 +393,9 @@ app.post('/api/checkout', async (c) => {
   const total = Math.max(0, subtotal + shipping + tax - discountAmount)
   const isFreeOrder = total === 0
   const effectivePaymentMethod = isFreeOrder ? 'free' : (paymentMethod || 'manual')
+  if (!isFreeOrder && paymentMethod === 'mayar' && String(customer_phone || '').replace(/\D/g, '').length < 9) {
+    return c.json({ error: 'Nomor telepon wajib diisi untuk pembayaran otomatis (Mayar).' }, 400)
+  }
 
   const orderId = genId()
 
