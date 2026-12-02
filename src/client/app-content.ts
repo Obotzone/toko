@@ -179,7 +179,10 @@ document.addEventListener('submit', async function(e) {
     try { items = JSON.parse(data.items); } catch(ex) { items = []; }
     if (!items.length) { alert('Keranjang kosong'); btn.disabled = false; delete btn.dataset.busy; recalcTotals(); return; }
     data.items = items;
-    if (data.paymentMethod === 'mayar') {
+    var cartTotal = items.reduce(function(sum, item) { return sum + Number(item.price || 0) * Number(item.qty || 0); }, 0);
+    var isFreeCart = cartTotal === 0;
+    if (isFreeCart) data.paymentMethod = 'free';
+    if (data.paymentMethod === 'mayar' && !isFreeCart) {
       var phoneDigits = String(data.customer_phone || '').replace(/\D/g, '');
       if (phoneDigits.length < 9) {
         var phoneInput = document.getElementById('customer_phone');
@@ -224,6 +227,7 @@ document.addEventListener('submit', async function(e) {
         btn.textContent = 'Bayar Sekarang';
       }
     } else {
+      localStorage.removeItem(Cart.KEY);
       window.location.href = '/checkout/success?orderId=' + encodeURIComponent(orderId);
     }
   } catch (err) {
@@ -285,8 +289,15 @@ function recalcTotals() {
   shippingEl.textContent = 'Rp ' + shipping.toLocaleString('id-ID');
   taxEl.textContent = 'Rp ' + tax.toLocaleString('id-ID');
   totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
+  var paymentOptions = document.getElementById('payment-options');
+  var freeNotice = document.getElementById('free-payment-notice');
+  if (paymentOptions && freeNotice) {
+    var paymentRadios = paymentOptions.querySelectorAll('input[name="paymentMethod"]');
+    paymentRadios.forEach(function(radio) { var card = radio.closest('label'); if (card) card.style.display = total === 0 ? 'none' : ''; radio.disabled = total === 0; });
+    freeNotice.classList.toggle('hidden', total !== 0);
+  }
   var payBtn = document.getElementById('checkout-submit');
-  if (payBtn && !payBtn.dataset.busy) payBtn.textContent = total > 0 ? 'Bayar Rp ' + total.toLocaleString('id-ID') : 'Bayar Sekarang';
+  if (payBtn && !payBtn.dataset.busy) payBtn.textContent = total === 0 ? 'Ambil Gratis' : 'Bayar Rp ' + total.toLocaleString('id-ID');
 }
 
 function renderCheckoutCart() {

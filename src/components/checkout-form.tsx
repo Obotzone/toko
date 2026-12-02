@@ -32,7 +32,8 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
 
     <fieldset>
       <legend class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Metode pembayaran</legend>
-      <div class="space-y-3">
+      <div id="payment-options" class="space-y-3">
+        <div id="free-payment-notice" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-200">Produk ini gratis. Tidak perlu pembayaran.</div>
         ${mayarEnabled ? html`
         <label class="flex items-start gap-3 p-4 min-h-[64px] border border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:border-primary-400 has-[:checked]:border-primary-600 has-[:checked]:ring-2 has-[:checked]:ring-primary-500/30 has-[:checked]:bg-primary-50 dark:has-[:checked]:bg-primary-900/20">
           <input type="radio" name="paymentMethod" value="mayar" checked class="mt-1 h-5 w-5 text-primary-600 focus:ring-primary-500">

@@ -395,6 +395,8 @@ app.post('/api/checkout', async (c) => {
     }
   }
   const total = Math.max(0, subtotal + shipping + tax - discountAmount)
+  const isFreeOrder = total === 0
+  const effectivePaymentMethod = isFreeOrder ? 'free' : (paymentMethod || 'manual')
 
   const orderId = genId()
 
@@ -422,8 +424,8 @@ app.post('/api/checkout', async (c) => {
     shippingCost: shipping,
     taxAmount: tax,
     totalAmount: total,
-    status: 'pending',
-    paymentMethod: paymentMethod || 'manual',
+    status: isFreeOrder ? 'paid' : 'pending',
+    paymentMethod: effectivePaymentMethod,
     createdAt: now()
   })
 
@@ -450,10 +452,14 @@ app.post('/api/checkout', async (c) => {
   if (tax) lines.push(`Pajak: ${idr(tax)}`)
   if (discountAmount) lines.push(`Diskon ${escapeHtml(discountCode.toUpperCase())}: −${idr(discountAmount)}`)
   lines.push(`💰 <b>Total: ${idr(total)}</b>`)
-  lines.push(`💳 Metode: ${paymentMethod === 'mayar' ? 'Mayar' : 'Manual'}`)
+  lines.push(`💳 Metode: ${isFreeOrder ? 'Gratis' : effectivePaymentMethod === 'mayar' ? 'Mayar' : 'Manual'}`)
   sendTelegramMessage(c.env, lines.join('\n'), { waitUntil: (p) => c.executionCtx.waitUntil(p) })
 
-  if (paymentMethod === 'qris' || paymentMethod === 'qbiz') {
+  if (isFreeOrder) {
+    return c.json({ orderId, free: true, paymentUrl: `/checkout/success?orderId=${encodeURIComponent(orderId)}` })
+  }
+
+  if (effectivePaymentMethod === 'qris' || effectivePaymentMethod === 'qbiz') {
     if (!c.env.QBIZ_API_URL || !c.env.QBIZ_API_KEY || !c.env.QBIZ_MERCHANT_ID) {
       return c.json({ error: 'Pembayaran QRIS belum dikonfigurasi' }, 503)
     }
