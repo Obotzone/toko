@@ -529,8 +529,20 @@ app.post('/api/checkout/mayar', async (c) => {
     await db.update(s.orders).set({ paymentId: result.data.id }).where(eq(s.orders.id, orderId))
     return c.json({ link: result.data.link })
   } catch (err) {
-    console.error('[Mayar] Invoice creation failed:', err instanceof Error ? err.message : String(err))
-    return c.json({ error: err instanceof Error ? err.message : 'Gagal membuat invoice Mayar' }, 502)
+    const message = err instanceof Error ? err.message : String(err)
+    console.error('[Mayar] Invoice creation failed:', message)
+    // Mayar gagal: jangan biarkan order pending dan stok fisik tertahan.
+    await db.update(s.orders).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.orders.id, orderId))
+    for (const item of items) {
+      const [product] = await db.select().from(s.products).where(eq(s.products.id, item.productId)).limit(1)
+      if (product?.type === 'physical') {
+        await db.update(s.products).set({ stock: sql`${s.products.stock} + ${item.quantity}` }).where(eq(s.products.id, item.productId))
+      }
+    }
+    const userMessage = message.includes('401') || message.toLowerCase().includes('unauthorized')
+      ? 'Pembayaran Mayar sedang tidak tersedia. API key Mayar ditolak atau kedaluwarsa; pilih Transfer Bank Manual atau hubungi admin.'
+      : 'Pembayaran Mayar gagal dibuat. Pesanan dibatalkan dan silakan coba lagi.'
+    return c.json({ error: userMessage, code: 'MAYAR_INVOICE_FAILED' }, 502)
   }
 })
 

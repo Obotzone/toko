@@ -206,7 +206,6 @@ document.addEventListener('submit', async function(e) {
     var result = await res.json();
     var orderId = result.orderId;
     var pm = data.paymentMethod;
-    localStorage.removeItem(Cart.KEY);
     if (pm === 'mayar') {
       var mayarRes = await fetch('/api/checkout/mayar', {
         method: 'POST',
@@ -215,6 +214,8 @@ document.addEventListener('submit', async function(e) {
       });
       if (mayarRes.ok) {
         var link = (await mayarRes.json()).link;
+        if (!link) throw new Error('Tautan pembayaran Mayar tidak tersedia');
+        localStorage.removeItem(Cart.KEY);
         window.location.href = link;
       } else {
         var mayarErr = await mayarRes.json().catch(function() { return {}; });
