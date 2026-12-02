@@ -534,6 +534,7 @@ app.post('/api/checkout/mayar', async (c) => {
     // Mayar gagal: jangan biarkan order pending dan stok fisik tertahan.
     await db.update(s.orders).set({ status: 'cancelled', updatedAt: now() }).where(eq(s.orders.id, orderId))
     for (const item of items) {
+      if (!item.productId) continue
       const [product] = await db.select().from(s.products).where(eq(s.products.id, item.productId)).limit(1)
       if (product?.type === 'physical') {
         await db.update(s.products).set({ stock: sql`${s.products.stock} + ${item.quantity}` }).where(eq(s.products.id, item.productId))
