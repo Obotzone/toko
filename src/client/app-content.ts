@@ -178,6 +178,16 @@ document.addEventListener('submit', async function(e) {
     try { items = JSON.parse(data.items); } catch(ex) { items = []; }
     if (!items.length) { alert('Keranjang kosong'); btn.disabled = false; btn.textContent = 'Bayar Sekarang'; return; }
     data.items = items;
+    if (data.paymentMethod === 'mayar') {
+      var phoneDigits = String(data.customer_phone || '').replace(/\D/g, '');
+      if (phoneDigits.length < 9) {
+        var phoneInput = document.getElementById('customer_phone');
+        alert('Nomor telepon wajib diisi untuk pembayaran otomatis (Mayar).');
+        if (phoneInput) { phoneInput.focus(); phoneInput.setAttribute('aria-invalid', 'true'); }
+        btn.disabled = false; btn.textContent = 'Bayar Sekarang';
+        return;
+      }
+    }
     var res = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

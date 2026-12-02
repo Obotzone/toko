@@ -3,7 +3,7 @@ import { html } from 'hono/html';
 const CART_DRAWER_ID = 'cart-drawer';
 
 export const Layout = ({ title, children, isAdmin = false, settings = {}, customer = null }: { title: string; children: any; isAdmin?: boolean; settings?: Record<string, string>; customer?: { name: string } | null }) => {
-  const storeName = settings['store_name'] || 'Etalase';
+  const storeName = settings['store_name'] || 'Toko Obotzone';
   const desc = settings['store_description'] || 'Toko online terpercaya untuk kebutuhan Anda.';
   const keywords = settings['store_keywords'] || 'toko online, belanja, e-commerce';
   const logoKey = settings['store_logo'] || null;

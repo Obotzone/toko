@@ -166,15 +166,26 @@ app.put('/api/account/cart', async (c) => {
 })
 
 // --- Static Pages ---
-const staticPage = (title: string, content: any) => async (c: any) => {
+const staticPage = (title: string, render: (settings: Record<string, string>) => any) => async (c: any) => {
   const settings = await loadSettings(c)
-  return c.html(<Layout title={title} settings={settings}>{content}</Layout>)
+  return c.html(<Layout title={title} settings={settings}>{render(settings)}</Layout>)
 }
 
-app.get('/about', staticPage('Tentang', <AboutPage />))
-app.get('/contact', staticPage('Kontak', <ContactPage />))
-app.get('/privacy', staticPage('Privasi', <PrivacyPage />))
-app.get('/shipping', staticPage('Pengiriman', <ShippingPage />))
+app.get('/about', staticPage('Tentang', (st) => <AboutPage storeName={st['store_name'] || 'Toko Obotzone'} />))
+app.get('/contact', staticPage('Kontak', (st) => <ContactPage whatsapp={st['whatsapp_number'] || ''} email={st['support_email'] || ''} />))
+app.get('/privacy', staticPage('Privasi', () => <PrivacyPage />))
+app.get('/shipping', staticPage('Pengiriman', (st) => <ShippingPage storeName={st['store_name'] || 'Toko Obotzone'} />))
+
+app.get('/robots.txt', (c) => c.text(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout\nDisallow: /auth/\nSitemap: ${new URL('/sitemap.xml', c.req.url).href}\n`))
+
+app.get('/sitemap.xml', async (c) => {
+  const origin = new URL(c.req.url).origin
+  const db = getDb(c.env)
+  const products = await db.select({ slug: s.products.slug }).from(s.products).where(eq(s.products.isActive, 1))
+  const urls = ['/', '/categories', '/search', '/track', '/about', '/contact', '/privacy', '/shipping', ...products.map((p: any) => '/products/' + p.slug)]
+  const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => '<url><loc>' + origin + u + '</loc></url>').join('') + '</urlset>'
+  return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
+})
 
 // --- Homepage ---
 app.get('/', async (c) => {
@@ -318,6 +329,9 @@ app.post('/api/checkout', async (c) => {
 
   if (!customer_name || !customer_email || !items?.length) {
     return c.json({ error: 'Data tidak lengkap' }, 400)
+  }
+  if (paymentMethod === 'mayar' && String(customer_phone || '').replace(/\D/g, '').length < 9) {
+    return c.json({ error: 'Nomor telepon wajib diisi untuk pembayaran otomatis (Mayar).' }, 400)
   }
 
   const dbItems = []
@@ -903,6 +917,12 @@ app.post('/api/admin/settings', adminRoute(async (c) => {
   }
   return c.json({ ok: true })
 }))
+
+// --- 404 ---
+app.notFound(async (c) => {
+  const settings = await loadSettings(c)
+  return c.html(<Layout title="Halaman tidak ditemukan" settings={settings}><main class="max-w-md mx-auto py-16 text-center"><p class="text-6xl font-bold text-primary-600">404</p><h1 class="mt-4 text-2xl font-bold">Halaman tidak ditemukan</h1><p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Alamat yang Anda buka tidak ada atau produknya sudah tidak tersedia.</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href="/" class="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700">Ke Beranda</a><a href="/search" class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium">Cari Produk</a><a href="/track" class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium">Lacak Pesanan</a></div></main></Layout>, 404)
+})
 
 // --- Client JS ---
 app.get('/client/app.js', (c) => {

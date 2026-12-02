@@ -19,7 +19,7 @@ interface Category {
 }
 
 export const HomePage = ({ products, categories, settings = {} }: { products: Product[]; categories: Category[]; settings?: Record<string, string> }): any => {
-  const heroTitle = settings['hero_title'] || 'Selamat Datang di Etalase';
+  const heroTitle = settings['hero_title'] || 'Selamat Datang di Toko Obotzone';
   const heroSubtitle = settings['hero_subtitle'] || 'Temukan produk terbaik untuk kebutuhan Anda. Mulai dari elektronik, pakaian, hingga buku berkualitas.';
   const heroBtnText = settings['hero_button_text'] || 'Belanja Sekarang';
   const heroBtnUrl = settings['hero_button_url'] || '/categories';

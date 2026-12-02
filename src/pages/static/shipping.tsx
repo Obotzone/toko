@@ -1,10 +1,10 @@
 import { html } from 'hono/html';
 import type { HtmlEscapedString } from 'hono/utils/html';
 
-export const ShippingPage = (): any => html`
+export const ShippingPage = ({ storeName = 'Toko Obotzone' }: { storeName?: string } = {}): any => html`
   <div class="max-w-3xl mx-auto prose prose-sm dark:prose-invert">
     <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-8">Info Pengiriman</h1>
-    <p>Informasi mengenai kebijakan pengiriman dan biaya yang berlaku di Etalase.</p>
+    <p>Informasi mengenai kebijakan pengiriman dan biaya yang berlaku di ${storeName}.</p>
     <h2>Biaya Pengiriman</h2>
     <ul>
       <li>Produk fisik: Rp 15.000 per pesanan</li>
