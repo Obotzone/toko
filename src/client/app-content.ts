@@ -393,6 +393,7 @@ if (localStorage.getItem('dark') === 'true' || (!localStorage.getItem('dark') &&
   document.documentElement.classList.add('dark');
   localStorage.setItem('dark', 'true');
 }
-`;
 
 document.addEventListener('input', function(e){ if (e.target && e.target.id === 'customer_phone') e.target.removeAttribute('aria-invalid'); });
+`;
+
