@@ -11,7 +11,7 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label for="customer_name" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Nama lengkap <span class="text-red-600" aria-hidden="true">*</span></label>
-          <input type="text" id="customer_name" name="customer_name" autocomplete="name" enterkeyhint="next" required class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
+          <input type="text" id="customer_name" name="customer_name" autocomplete="name" enterkeyhint="next" required placeholder="Nama sesuai identitas" class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
         </div>
         <div>
           <label for="customer_email" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Email <span class="text-red-600" aria-hidden="true">*</span></label>
@@ -21,7 +21,7 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
         <div class="md:col-span-2">
           <label for="customer_phone" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Nomor HP / WhatsApp ${mayarEnabled ? html`<span class="text-red-600" aria-hidden="true">*</span>` : html`<span class="font-normal text-zinc-600 dark:text-zinc-300">(opsional)</span>`}</label>
           <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="08xxxxxxxxxx" class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
-          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">${mayarEnabled ? 'Wajib untuk pembayaran otomatis. Dipakai untuk konfirmasi pembayaran.' : 'Dipakai bila kami perlu menghubungi Anda soal pesanan.'}</p>
+          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">${mayarEnabled ? 'Untuk konfirmasi pembayaran.' : 'Dipakai bila kami perlu menghubungi Anda soal pesanan.'}</p>
         </div>
         <div class="md:col-span-2" id="address-field">
           <label for="shipping_address" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Alamat pengiriman <span class="font-normal text-zinc-600 dark:text-zinc-300">(hanya untuk produk fisik)</span></label>

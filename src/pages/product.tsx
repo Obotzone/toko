@@ -72,7 +72,7 @@ export const ProductPage = ({ product, related }: { product: Product; related: R
             <input type="number" id="qty-input" aria-label="Jumlah" value="1" min="1" max="${product.stock || 99}" inputmode="numeric" class="w-14 text-center border-x border-zinc-300 dark:border-zinc-700 bg-transparent py-2 text-base outline-none">
             <button type="button" id="qty-inc" aria-label="Tambah jumlah" class="px-3 py-2 min-w-[44px] min-h-[44px] hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-r-lg">+</button>
           </div>
-          <button id="add-to-cart" data-product='${JSON.stringify(product)}' class="flex-1 min-h-[48px] rounded-lg bg-primary-600 px-6 py-3 text-white font-semibold hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          <button id="add-to-cart" data-product='${JSON.stringify(product)}' class="flex-1 min-h-[48px] whitespace-nowrap rounded-lg bg-primary-600 px-4 sm:px-6 py-3 text-white font-semibold hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
             ${product.stock <= 0 && product.type === 'physical' ? 'disabled' : ''}>
             Tambah ke Keranjang
           </button>
