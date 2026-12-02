@@ -171,20 +171,22 @@ document.addEventListener('submit', async function(e) {
   populateCheckoutInputs();
   var btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
+  btn.dataset.busy = '1';
   btn.textContent = 'Memproses...';
   try {
     var data = Object.fromEntries(new FormData(form));
     var items;
     try { items = JSON.parse(data.items); } catch(ex) { items = []; }
-    if (!items.length) { alert('Keranjang kosong'); btn.disabled = false; btn.textContent = 'Bayar Sekarang'; return; }
+    if (!items.length) { alert('Keranjang kosong'); btn.disabled = false; delete btn.dataset.busy; recalcTotals(); return; }
     data.items = items;
     if (data.paymentMethod === 'mayar') {
       var phoneDigits = String(data.customer_phone || '').replace(/\D/g, '');
       if (phoneDigits.length < 9) {
         var phoneInput = document.getElementById('customer_phone');
-        alert('Nomor telepon wajib diisi untuk pembayaran otomatis (Mayar).');
-        if (phoneInput) { phoneInput.focus(); phoneInput.setAttribute('aria-invalid', 'true'); }
-        btn.disabled = false; btn.textContent = 'Bayar Sekarang';
+        var hint = phoneInput && phoneInput.parentElement.querySelector('p');
+        if (hint) { hint.textContent = 'Nomor HP wajib diisi (minimal 9 digit) untuk pembayaran otomatis.'; hint.className = 'mt-1 text-xs font-medium text-red-700'; }
+        if (phoneInput) { phoneInput.focus(); phoneInput.setAttribute('aria-invalid', 'true'); phoneInput.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        btn.disabled = false; delete btn.dataset.busy; recalcTotals();
         return;
       }
     }
@@ -197,7 +199,8 @@ document.addEventListener('submit', async function(e) {
       var err = await res.json();
       alert(err.error || 'Gagal membuat pesanan');
       btn.disabled = false;
-      btn.textContent = 'Bayar Sekarang';
+      delete btn.dataset.busy;
+      recalcTotals();
       return;
     }
     var result = await res.json();
@@ -281,6 +284,8 @@ function recalcTotals() {
   shippingEl.textContent = 'Rp ' + shipping.toLocaleString('id-ID');
   taxEl.textContent = 'Rp ' + tax.toLocaleString('id-ID');
   totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
+  var payBtn = document.getElementById('checkout-submit');
+  if (payBtn && !payBtn.dataset.busy) payBtn.textContent = total > 0 ? 'Bayar Rp ' + total.toLocaleString('id-ID') : 'Bayar Sekarang';
 }
 
 function renderCheckoutCart() {
@@ -389,3 +394,5 @@ if (localStorage.getItem('dark') === 'true' || (!localStorage.getItem('dark') &&
   localStorage.setItem('dark', 'true');
 }
 `;
+
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'customer_phone') e.target.removeAttribute('aria-invalid'); });

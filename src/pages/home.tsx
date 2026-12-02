@@ -19,38 +19,37 @@ interface Category {
 }
 
 export const HomePage = ({ products, categories, settings = {} }: { products: Product[]; categories: Category[]; settings?: Record<string, string> }): any => {
-  const heroTitle = settings['hero_title'] || 'Selamat Datang di Toko Obotzone';
-  const heroSubtitle = settings['hero_subtitle'] || 'Temukan produk terbaik untuk kebutuhan Anda. Mulai dari elektronik, pakaian, hingga buku berkualitas.';
-  const heroBtnText = settings['hero_button_text'] || 'Belanja Sekarang';
-  const heroBtnUrl = settings['hero_button_url'] || '/categories';
+  const heroTitle = settings['hero_title'] || 'Produk Digital Siap Pakai, Aktif dalam Hitungan Menit';
+  const heroSubtitle = settings['hero_subtitle'] || 'Akun premium, panduan, dan layanan digital. Bayar dengan QRIS atau e-wallet, pesanan diproses setelah pembayaran terkonfirmasi.';
+  const heroBtnText = settings['hero_button_text'] || 'Lihat Semua Produk';
+  const heroBtnUrl = settings['hero_button_url'] || '/search';
+  const waDigits = (settings['whatsapp_number'] || '').replace(/\D/g, '');
   const heroBg = settings['hero_bg_color'] || 'from-primary-600/90 to-primary-600/30';
   const heroImg = settings['hero_image'] || '';
   return html`
   <div class="space-y-12 md:space-y-16">
-    <section class="relative rounded-2xl overflow-hidden bg-primary-600 text-white p-6 sm:p-8 md:p-16 min-h-[360px] md:min-h-[400px] flex items-center">
+    <section class="relative rounded-2xl overflow-hidden bg-primary-600 text-white p-6 sm:p-8 md:p-12 min-h-[220px] md:min-h-[280px] flex items-center">
       ${heroImg ? html`<div class="absolute inset-0"><img src="${heroImg.startsWith('http') ? heroImg : '/api/images/' + heroImg}" class="w-full h-full object-cover"></div>` : ''}
       <div class="relative z-10 max-w-2xl">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5 md:mb-6">${heroTitle}</h1>
-        <p class="text-base sm:text-lg text-primary-100 mb-7 md:mb-8">${heroSubtitle}</p>
-        <a href="${heroBtnUrl}" class="inline-block rounded-md bg-white text-primary-600 px-6 py-3 font-medium hover:bg-primary-50 transition-colors">
-          ${heroBtnText}
-        </a>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-3 md:mb-4 text-balance">${heroTitle}</h1>
+        <p class="text-base sm:text-lg text-white/90 mb-6 md:mb-7 max-w-xl">${heroSubtitle}</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="${heroBtnUrl}" class="inline-flex min-h-[48px] items-center rounded-lg bg-white text-primary-700 px-6 py-3 font-semibold shadow-sm hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600 transition-colors">${heroBtnText}</a>
+          ${waDigits ? html`<a href="https://wa.me/${waDigits}" rel="noopener" class="inline-flex min-h-[48px] items-center rounded-lg border border-white/60 px-6 py-3 font-semibold text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors">Tanya via WhatsApp</a>` : ''}
+        </div>
       </div>
       <div class="absolute inset-0 bg-gradient-to-r ${heroBg}"></div>
-      ${!heroImg ? html`<div class="absolute right-0 top-0 w-1/2 h-full opacity-20 pointer-events-none">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M45.1,-51.1C56.8,-40.8,63.4,-23.3,65.3,-5.3C67.2,12.7,64.5,31.2,54.2,44.2C43.9,57.2,26.1,64.7,6.5,66.1C-13.1,67.5,-34.4,62.8,-48.2,51.1C-62,39.4,-68.2,20.7,-66.9,2.5C-65.6,-15.8,-56.8,-33.7,-44.2,-44.5C-31.7,-55.3,-15.8,-59.1,1.7,-61.2C19.2,-63.3,33.4,-61.4,45.1,-51.1Z" transform="translate(100 100)" /></svg>
-      </div>` : ''}
     </section>
 
     <section>
       <div class="flex flex-wrap justify-between items-end gap-3 mb-6 md:mb-8">
         <div>
           <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Produk Unggulan</h2>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Pilihan produk terbaik dari kami.</p>
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Produk yang paling sering dipesan.</p>
         </div>
-        <a href="/search" class="text-sm font-medium text-primary-600 hover:text-primary-500">Lihat Semua &rarr;</a>
+        <a href="/search" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary-700 dark:text-primary-300 hover:underline">Lihat semua &rarr;</a>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
         ${products.map(p => ProductCard(p))}
       </div>
     </section>
@@ -69,25 +68,13 @@ export const HomePage = ({ products, categories, settings = {} }: { products: Pr
       </div>
     </section>
 
-    <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8 md:p-12">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <div>
-          <div class="text-3xl font-bold text-primary-600 mb-2">100%</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Produk Original</div>
-        </div>
-        <div>
-          <div class="text-3xl font-bold text-primary-600 mb-2">24/7</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Layanan Pelanggan</div>
-        </div>
-        <div>
-          <div class="text-3xl font-bold text-primary-600 mb-2">1 Hari</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Pengiriman Cepat</div>
-        </div>
-        <div>
-          <div class="text-3xl font-bold text-primary-600 mb-2">100%</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Pembayaran Aman</div>
-        </div>
-      </div>
+    <section aria-label="Cara belanja" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 md:p-10">
+      <h2 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white mb-6">Cara belanja</h2>
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 font-bold text-primary-700 dark:text-primary-200">1</span><div><p class="font-semibold">Pilih produk</p><p class="text-sm text-zinc-600 dark:text-zinc-300">Baca deskripsi dan harga, lalu tambahkan ke keranjang.</p></div></li>
+        <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 font-bold text-primary-700 dark:text-primary-200">2</span><div><p class="font-semibold">Bayar</p><p class="text-sm text-zinc-600 dark:text-zinc-300">QRIS, e-wallet, virtual account, atau transfer bank.</p></div></li>
+        <li class="flex gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 font-bold text-primary-700 dark:text-primary-200">3</span><div><p class="font-semibold">Pesanan diproses</p><p class="text-sm text-zinc-600 dark:text-zinc-300">Pantau statusnya di halaman <a href="/track" class="font-medium text-primary-700 dark:text-primary-300 underline">Lacak Pesanan</a>.</p></div></li>
+      </ol>
     </section>
   </div>
 ` };

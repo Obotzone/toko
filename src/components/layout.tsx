@@ -49,9 +49,9 @@ export const Layout = ({ title, children, isAdmin = false, settings = {}, custom
 const CustomerShell = ({ children, storeName, logoUrl, settings, customer }: { children: any; storeName: string; logoUrl: string | null; settings: Record<string, string>; customer: { name: string } | null }) => html`
   <header class="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md">
     <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-primary-600 min-w-0">
-        ${logoUrl ? html`<img src="${logoUrl}" alt="${storeName}" class="h-8 w-auto">` : ''}
-        <span class="truncate max-w-[130px] sm:max-w-none">${storeName}</span>
+      <a href="/" class="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-primary-600 min-w-0" aria-label="${storeName} - beranda">
+        ${logoUrl ? html`<img src="${logoUrl}" alt="" class="h-8 w-auto" width="95" height="32">` : ''}
+        <span class="${logoUrl ? 'sr-only sm:not-sr-only' : ''} truncate sm:max-w-none">${storeName}</span>
       </a>
       <div class="hidden md:flex items-center gap-6 text-sm font-medium">
         <a href="/categories" class="hover:text-primary-600">Kategori</a>
@@ -59,15 +59,18 @@ const CustomerShell = ({ children, storeName, logoUrl, settings, customer }: { c
         <a href="/about" class="hover:text-primary-600">Tentang</a>
       </div>
       <div class="flex items-center gap-2">
-        <button id="dark-toggle" aria-label="Toggle dark mode" class="p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 min-w-[40px] min-h-[40px] flex items-center justify-center">
+        <button id="dark-toggle" aria-label="Toggle dark mode" class="p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 min-w-[44px] min-h-[44px] flex items-center justify-center">
           <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
-        <button id="cart-btn" aria-label="Keranjang" class="relative p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 min-w-[40px] min-h-[40px] flex items-center justify-center">
+        <button id="cart-btn" aria-label="Keranjang" class="relative p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 min-w-[44px] min-h-[44px] flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
           <span id="cart-count" class="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center hidden">0</span>
         </button>
-        <a href="${customer ? '/account' : '/login'}" class="text-sm text-zinc-600 hover:text-primary-600 dark:text-zinc-300">${customer ? (customer.name || 'Akun') : 'Akun'}</a>
+        <a href="${customer ? '/account' : '/login'}" aria-label="${customer ? 'Akun saya' : 'Masuk atau daftar'}" class="p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:text-primary-600">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="hidden sm:inline max-w-[120px] truncate">${customer ? (customer.name || 'Akun') : 'Masuk'}</span>
+        </a>
       </div>
     </nav>
   </header>
@@ -108,7 +111,7 @@ const CustomerShell = ({ children, storeName, logoUrl, settings, customer }: { c
         </div>
       </div>
       <div class="mt-8 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center text-sm text-gray-500">
-        &copy; ${new Date().getFullYear()} ${storeName}. All rights reserved.
+        <p class="mb-2">Pembayaran: QRIS, e-wallet, virtual account, dan transfer bank.</p>&copy; ${new Date().getFullYear()} ${storeName}. Hak cipta dilindungi.
       </div>
     </div>
   </footer>

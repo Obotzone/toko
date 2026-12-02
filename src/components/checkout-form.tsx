@@ -6,48 +6,53 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
   <form id="checkout-form" class="space-y-6">
     <input type="hidden" id="checkout-items-input" name="items" value="[]">
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div>
-        <label for="customer_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Lengkap</label>
-        <input type="text" id="customer_name" name="customer_name" autocomplete="name" enterkeyhint="next" required class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none">
+    <fieldset class="space-y-4">
+      <legend class="text-base font-semibold text-zinc-900 dark:text-white mb-1">Data pembeli</legend>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="customer_name" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Nama lengkap <span class="text-red-600" aria-hidden="true">*</span></label>
+          <input type="text" id="customer_name" name="customer_name" autocomplete="name" enterkeyhint="next" required class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
+        </div>
+        <div>
+          <label for="customer_email" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Email <span class="text-red-600" aria-hidden="true">*</span></label>
+          <input type="email" id="customer_email" name="customer_email" autocomplete="email" enterkeyhint="next" required placeholder="nama@email.com" class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
+          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">Dipakai untuk bukti pesanan dan melacak status.</p>
+        </div>
+        <div class="md:col-span-2">
+          <label for="customer_phone" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Nomor HP / WhatsApp ${mayarEnabled ? html`<span class="text-red-600" aria-hidden="true">*</span>` : html`<span class="font-normal text-zinc-600 dark:text-zinc-300">(opsional)</span>`}</label>
+          <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="08xxxxxxxxxx" class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none">
+          <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">${mayarEnabled ? 'Wajib untuk pembayaran otomatis. Dipakai untuk konfirmasi pembayaran.' : 'Dipakai bila kami perlu menghubungi Anda soal pesanan.'}</p>
+        </div>
+        <div class="md:col-span-2" id="address-field">
+          <label for="shipping_address" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">Alamat pengiriman <span class="font-normal text-zinc-600 dark:text-zinc-300">(hanya untuk produk fisik)</span></label>
+          <textarea id="shipping_address" name="shipping_address" autocomplete="street-address" enterkeyhint="done" rows="3" class="w-full min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 outline-none" placeholder="Jalan, nomor, kelurahan, kota, kode pos"></textarea>
+        </div>
       </div>
-      <div>
-        <label for="customer_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
-        <input type="email" id="customer_email" name="customer_email" autocomplete="email" enterkeyhint="next" required class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none">
-      </div>
-      <div>
-        <label for="customer_phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Telepon ${mayarEnabled ? '(Wajib untuk Mayar)' : '(Opsional)'}</label>
-        <input type="tel" id="customer_phone" name="customer_phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none">
-      </div>
-      <div class="md:col-span-2">
-        <label for="shipping_address" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Alamat Pengiriman</label>
-        <textarea id="shipping_address" name="shipping_address" autocomplete="street-address" enterkeyhint="done" rows="3" class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none" placeholder="Masukkan alamat lengkap untuk pengiriman barang fisik..."></textarea>
-      </div>
-    </div>
+    </fieldset>
 
-    <div>
-      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Metode Pembayaran</label>
+    <fieldset>
+      <legend class="text-base font-semibold text-zinc-900 dark:text-white mb-3">Metode pembayaran</legend>
       <div class="space-y-3">
         ${mayarEnabled ? html`
-        <label class="flex items-center p-4 border border-zinc-200 dark:border-zinc-800 rounded-md cursor-pointer has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50 dark:has-[:checked]:bg-primary-900/20">
-          <input type="radio" name="paymentMethod" value="mayar" checked class="text-primary-600 focus:ring-primary-500 mr-3">
+        <label class="flex items-start gap-3 p-4 min-h-[64px] border border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:border-primary-400 has-[:checked]:border-primary-600 has-[:checked]:ring-2 has-[:checked]:ring-primary-500/30 has-[:checked]:bg-primary-50 dark:has-[:checked]:bg-primary-900/20">
+          <input type="radio" name="paymentMethod" value="mayar" checked class="mt-1 h-5 w-5 text-primary-600 focus:ring-primary-500">
           <div>
-            <span class="block font-medium text-sm">QRIS / E-Wallet / VA Otomatis</span>
-            <span class="block text-xs text-zinc-500">Pembayaran melalui Mayar, verifikasi otomatis.</span>
+            <span class="block font-medium text-sm">QRIS, e-wallet, atau virtual account</span>
+            <span class="block text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">Bayar lewat QRIS, e-wallet, atau virtual account bank. Terverifikasi otomatis setelah dibayar.</span>
           </div>
         </label>
         ` : ''}
 
-        <label class="flex items-center p-4 border border-zinc-200 dark:border-zinc-800 rounded-md cursor-pointer has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50 dark:has-[:checked]:bg-primary-900/20">
-          <input type="radio" name="paymentMethod" value="manual" ${mayarEnabled ? '' : 'checked'} class="text-primary-600 focus:ring-primary-500 mr-3">
+        <label class="flex items-start gap-3 p-4 min-h-[64px] border border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:border-primary-400 has-[:checked]:border-primary-600 has-[:checked]:ring-2 has-[:checked]:ring-primary-500/30 has-[:checked]:bg-primary-50 dark:has-[:checked]:bg-primary-900/20">
+          <input type="radio" name="paymentMethod" value="manual" ${mayarEnabled ? '' : 'checked'} class="mt-1 h-5 w-5 text-primary-600 focus:ring-primary-500">
           <div>
             <span class="block font-medium text-sm">Transfer Bank Manual</span>
-            <span class="block text-xs text-zinc-500">Transfer ke rekening kami, tunggu verifikasi admin.</span>
+            <span class="block text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">Transfer ke rekening kami. Pesanan diproses setelah admin memverifikasi pembayaran.</span>
           </div>
         </label>
 
-              </div>
-    </div>
+      </div>
+    </fieldset>
 
     <div class="bg-zinc-50 dark:bg-zinc-900 p-4 rounded-lg border border-zinc-200 dark:border-zinc-800">
       <div class="flex justify-between mb-2 text-sm">
@@ -79,10 +84,10 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
     ` : ""}
 
     <div class="p-4 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800">
-      <label class="block text-sm font-medium mb-2">Punya Kode Diskon?</label>
+      <label for="discount-input" class="block text-sm font-medium mb-2">Punya kode diskon?</label>
       <div class="flex gap-2" id="discount-input-group">
-        <input type="text" id="discount-input" placeholder="Masukkan kode" class="flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm">
-        <button type="button" id="discount-btn" class="rounded-md bg-zinc-100 dark:bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700">Gunakan</button>
+        <input type="text" id="discount-input" placeholder="Masukkan kode" class="flex-1 min-h-[44px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-base" autocomplete="off">
+        <button type="button" id="discount-btn" class="min-h-[44px] rounded-lg bg-zinc-100 dark:bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700">Gunakan</button>
       </div>
       <div id="discount-applied" class="flex items-center justify-between gap-2" style="display:none">
         <span id="discount-status" class="text-xs text-green-600"></span>
@@ -92,8 +97,9 @@ export const CheckoutForm = ({ mayarEnabled = false, settings = {}, storeConfig 
       <p id="discount-msg" class="text-xs mt-1 text-zinc-500"></p>
     </div>
 
-    <button id="checkout-submit" type="submit" disabled class="w-full rounded-md bg-primary-600 px-4 py-3 text-white font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed">
+    <button id="checkout-submit" type="submit" disabled class="w-full min-h-[52px] rounded-xl bg-primary-600 px-4 py-3 text-base text-white font-semibold hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
       Bayar Sekarang
     </button>
+    <p class="text-center text-xs text-zinc-600 dark:text-zinc-300">Dengan membayar, Anda menyetujui <a href="/privacy" class="underline">kebijakan privasi</a> dan <a href="/shipping" class="underline">info pengiriman</a>.</p>
   </form>
 `;
