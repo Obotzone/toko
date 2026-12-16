@@ -168,7 +168,8 @@ app.put('/api/account/cart', async (c) => {
 // --- Static Pages ---
 const staticPage = (title: string, render: (settings: Record<string, string>) => any) => async (c: any) => {
   const settings = await loadSettings(c)
-  return c.html(<Layout title={title} settings={settings}>{render(settings)}</Layout>)
+  const canonical = new URL(c.req.url).toString().split('?')[0]
+  return c.html(<Layout title={title} canonical={canonical} settings={settings}>{render(settings)}</Layout>)
 }
 
 app.get('/about', staticPage('Tentang', (st) => <AboutPage storeName={st['store_name'] || 'Toko Obotzone'} />))
@@ -176,14 +177,14 @@ app.get('/contact', staticPage('Kontak', (st) => <ContactPage whatsapp={st['what
 app.get('/privacy', staticPage('Privasi', () => <PrivacyPage />))
 app.get('/shipping', staticPage('Pengiriman', (st) => <ShippingPage storeName={st['store_name'] || 'Toko Obotzone'} />))
 
-app.get('/robots.txt', (c) => c.text(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout\nDisallow: /auth/\nSitemap: ${new URL('/sitemap.xml', c.req.url).href}\n`))
+app.get('/robots.txt', (c) => c.text(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout\nDisallow: /auth/\nDisallow: /account\nDisallow: /success\nSitemap: ${new URL('/sitemap.xml', c.req.url).href}\n`))
 
 app.get('/sitemap.xml', async (c) => {
   const origin = new URL(c.req.url).origin
   const db = getDb(c.env)
   const products = await db.select({ slug: s.products.slug }).from(s.products).where(eq(s.products.isActive, 1))
   const urls = ['/', '/categories', '/search', '/track', '/about', '/contact', '/privacy', '/shipping', ...products.map((p: any) => '/products/' + p.slug)]
-  const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => '<url><loc>' + origin + u + '</loc></url>').join('') + '</urlset>'
+  const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => '<url><loc>' + origin + u + '</loc><changefreq>' + (u.startsWith('/products/') ? 'weekly' : 'monthly') + '</changefreq></url>').join('') + '</urlset>'
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
 })
 
@@ -193,7 +194,7 @@ app.get('/', async (c) => {
   const featured = await db.select().from(s.products).where(and(eq(s.products.isActive, 1), eq(s.products.isFeatured, 1))).limit(8)
   const cats = await db.select().from(s.categories).orderBy(s.categories.sortOrder)
   const settings = await loadSettings(c)
-  return c.html(<Layout title="Beranda" settings={settings} customer={await customerSession(c)}><HomePage products={featured} categories={cats} settings={settings} /></Layout>)
+  return c.html(<Layout title="Produk Digital dan Layanan Online" settings={settings} customer={await customerSession(c)} canonical="https://toko.obotzone.com/"><HomePage products={featured} categories={cats} settings={settings} /></Layout>)
 })
 
 // --- Product Detail ---
@@ -207,7 +208,8 @@ app.get('/products/:slug', async (c) => {
     related = await db.select().from(s.products).where(and(eq(s.products.categoryId, product.categoryId), eq(s.products.isActive, 1), sql`${s.products.id} != ${product.id}`)).limit(4)
   }
   const settings = await loadSettings(c)
-  return c.html(<Layout title={product.name} settings={settings} customer={await customerSession(c)}><ProductPage product={product} related={related} /></Layout>)
+  const productDescription = product.description ? product.description.slice(0, 155) : `Beli ${product.name} di Toko Obotzone. Lihat harga, detail produk, dan cara pemesanan.`
+  return c.html(<Layout title={product.name} description={productDescription} canonical={`https://toko.obotzone.com/products/${product.slug}`} settings={settings} customer={await customerSession(c)}><ProductPage product={product} related={related} /></Layout>)
 })
 
 // --- Categories ---
@@ -222,7 +224,7 @@ app.get('/categories', async (c) => {
     productCount: count()
   }).from(s.categories).leftJoin(s.products, and(eq(s.categories.id, s.products.categoryId), eq(s.products.isActive, 1))).groupBy(s.categories.id).orderBy(s.categories.sortOrder)
   const settings = await loadSettings(c)
-  return c.html(<Layout title="Kategori" settings={settings} customer={await customerSession(c)}><CategoriesPage categories={cats} /></Layout>)
+  return c.html(<Layout title="Kategori Produk" settings={settings} customer={await customerSession(c)} canonical="https://toko.obotzone.com/categories"><CategoriesPage categories={cats} /></Layout>)
 })
 
 // --- Category Page ---
@@ -247,7 +249,7 @@ app.get('/categories/:slug', async (c) => {
   const totalPages = Math.ceil(total / PER_PAGE)
   const settings = await loadSettings(c)
 
-  return c.html(<Layout title={cat.name} settings={settings} customer={await customerSession(c)}><CategoryPage products={products} categoryName={cat.name} categorySlug={cat.slug} sort={sort} page={page} totalPages={totalPages} /></Layout>)
+  return c.html(<Layout title={cat.name} description={cat.description || `Temukan ${cat.name} di Toko Obotzone.`} canonical={`https://toko.obotzone.com/categories/${cat.slug}`} settings={settings} customer={await customerSession(c)}><CategoryPage products={products} categoryName={cat.name} categorySlug={cat.slug} sort={sort} page={page} totalPages={totalPages} /></Layout>)
 })
 
 // --- Search ---
@@ -271,7 +273,7 @@ app.get('/search', async (c) => {
   const totalPages = Math.ceil(total / PER_PAGE)
   const settings = await loadSettings(c)
 
-  return c.html(<Layout title="Cari" settings={settings} customer={await customerSession(c)}><SearchPage products={products} categories={cats} q={q} category={catId} min={min} max={max} page={page} totalPages={totalPages} /></Layout>)
+  return c.html(<Layout title={q ? `Hasil pencarian: ${q}` : 'Cari Produk'} settings={settings} noindex={!!(q || catId || min || max || page > 1)} customer={await customerSession(c)}><SearchPage products={products} categories={cats} q={q} category={catId} min={min} max={max} page={page} totalPages={totalPages} /></Layout>)
 })
 
 // --- Checkout ---

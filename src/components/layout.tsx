@@ -2,24 +2,29 @@ import { html } from 'hono/html';
 
 const CART_DRAWER_ID = 'cart-drawer';
 
-export const Layout = ({ title, children, isAdmin = false, settings = {}, customer = null }: { title: string; children: any; isAdmin?: boolean; settings?: Record<string, string>; customer?: { name: string } | null }) => {
+export const Layout = ({ title, children, isAdmin = false, settings = {}, customer = null, description, canonical, noindex = false }: { title: string; children: any; isAdmin?: boolean; settings?: Record<string, string>; customer?: { name: string } | null; description?: string; canonical?: string; noindex?: boolean }) => {
   const storeName = settings['store_name'] || 'Toko Obotzone';
-  const desc = settings['store_description'] || 'Toko online terpercaya untuk kebutuhan Anda.';
-  const keywords = settings['store_keywords'] || 'toko online, belanja, e-commerce';
+  const desc = description || settings['store_description'] || 'Toko online terpercaya untuk kebutuhan Anda.';
+  const keywords = settings['store_keywords'] || 'toko online, belanja online, produk digital, Toko Obotzone';
   const logoKey = settings['store_logo'] || null;
   const logoUrl = logoKey ? (logoKey.startsWith('http') ? logoKey : '/api/images/' + logoKey) : null;
+  const canonicalUrl = canonical || 'https://toko.obotzone.com/';
   return html`
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} - ${storeName}</title>
+  <title>${title} | ${storeName}</title>
   <meta name="description" content="${desc}">
   <meta name="keywords" content="${keywords}">
-  <meta property="og:title" content="${title} - ${storeName}">
+  <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow'}">
+  <link rel="canonical" href="${canonicalUrl}">
+  <meta property="og:title" content="${title} | ${storeName}">
   <meta property="og:description" content="${desc}">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="${canonicalUrl}">
+  <meta name="twitter:card" content="summary_large_image">
   ${logoUrl ? html`<meta property="og:image" content="${logoUrl}">` : ''}
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
