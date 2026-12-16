@@ -19,6 +19,7 @@ export const Layout = ({ title, children, isAdmin = false, settings = {}, custom
   <meta name="description" content="${desc}">
   <meta name="keywords" content="${keywords}">
   <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow'}">
+  <meta name="google-site-verification" content="HJ2zrLWZtBoPOqcOs7cBkwuh3Ro6DikeV8u4UApUJms">
   <link rel="canonical" href="${canonicalUrl}">
   <meta property="og:title" content="${title} | ${storeName}">
   <meta property="og:description" content="${desc}">
