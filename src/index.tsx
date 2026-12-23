@@ -182,9 +182,20 @@ app.get('/robots.txt', (c) => c.text(`User-agent: *\nAllow: /\nDisallow: /admin\
 app.get('/sitemap.xml', async (c) => {
   const origin = new URL(c.req.url).origin
   const db = getDb(c.env)
-  const products = await db.select({ slug: s.products.slug }).from(s.products).where(eq(s.products.isActive, 1))
-  const urls = ['/', '/categories', '/search', '/track', '/about', '/contact', '/privacy', '/shipping', ...products.map((p: any) => '/products/' + p.slug)]
-  const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => '<url><loc>' + origin + u + '</loc><changefreq>' + (u.startsWith('/products/') ? 'weekly' : 'monthly') + '</changefreq></url>').join('') + '</urlset>'
+  const products = await db.select({ slug: s.products.slug, updatedAt: s.products.updatedAt, createdAt: s.products.createdAt }).from(s.products).where(eq(s.products.isActive, 1))
+  const cats = await db.select({ slug: s.categories.slug }).from(s.categories)
+  const iso = (v: any) => { if (!v) return ''; const d = new Date(String(v).replace(' ', 'T') + (String(v).includes('T') || String(v).includes(':') ? '' : 'Z')); return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10) }
+  const entries: { loc: string; lastmod?: string; freq: string }[] = [
+    { loc: '/', freq: 'weekly' },
+    { loc: '/categories', freq: 'weekly' },
+    { loc: '/about', freq: 'monthly' },
+    { loc: '/contact', freq: 'monthly' },
+    { loc: '/privacy', freq: 'monthly' },
+    { loc: '/shipping', freq: 'monthly' },
+    ...cats.map((x: any) => ({ loc: '/categories/' + x.slug, freq: 'weekly' })),
+    ...products.map((p: any) => ({ loc: '/products/' + p.slug, lastmod: iso(p.updatedAt || p.createdAt), freq: 'weekly' }))
+  ]
+  const xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries.map((e) => '<url><loc>' + origin + e.loc + '</loc>' + (e.lastmod ? '<lastmod>' + e.lastmod + '</lastmod>' : '') + '<changefreq>' + e.freq + '</changefreq></url>').join('') + '</urlset>'
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
 })
 
@@ -281,7 +292,7 @@ app.get('/checkout', async (c) => {
   const settings = await loadSettings(c)
   const storeConfig = { shipping: getShippingCost(settings), taxRate: getTaxRate(settings) }
   const mayarEnabled = !!c.env.MAYAR_API_KEY && settings['mayar_enabled'] !== '0'
-  return c.html(<Layout title="Checkout" settings={settings} customer={await customerSession(c)}><CheckoutPage mayarEnabled={mayarEnabled} settings={settings} storeConfig={storeConfig} /></Layout>)
+  return c.html(<Layout title="Checkout" settings={settings} noindex customer={await customerSession(c)}><CheckoutPage mayarEnabled={mayarEnabled} settings={settings} storeConfig={storeConfig} /></Layout>)
 })
 
 // --- Success ---

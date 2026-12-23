@@ -27,6 +27,24 @@ export const Layout = ({ title, children, isAdmin = false, settings = {}, custom
   <meta property="og:url" content="${canonicalUrl}">
   <meta name="twitter:card" content="summary_large_image">
   ${logoUrl ? html`<meta property="og:image" content="${logoUrl}">` : ''}
+  <script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'OnlineStore',
+        name: storeName,
+        url: 'https://toko.obotzone.com/',
+        description: settings['store_description'] || desc,
+        ...(logoUrl ? { logo: logoUrl.startsWith('http') ? logoUrl : 'https://toko.obotzone.com' + logoUrl } : {})
+      },
+      {
+        '@type': 'WebSite',
+        name: storeName,
+        url: 'https://toko.obotzone.com/',
+        potentialAction: { '@type': 'SearchAction', target: 'https://toko.obotzone.com/search?q={search_term_string}', 'query-input': 'required name=search_term_string' }
+      }
+    ]
+  })}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -100,6 +118,7 @@ const CustomerShell = ({ children, storeName, logoUrl, settings, customer }: { c
             <li><a href="/categories" class="hover:text-primary-600">Kategori</a></li>
             <li><a href="/track" class="hover:text-primary-600">Lacak Pesanan</a></li>
             <li><a href="/about" class="hover:text-primary-600">Tentang Kami</a></li>
+            <li><a href="https://obotzone.com" class="hover:text-primary-600">Artikel &amp; Panduan</a></li>
           </ul>
         </div>
         <div>
